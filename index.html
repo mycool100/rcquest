@@ -32,6 +32,11 @@
   #err{color:#b42323;font-weight:700;min-height:22px;margin:12px 0 0}
   #wait{position:fixed;inset:0;display:grid;place-items:center;color:#5d5a75;font-weight:700}
   iframe{position:fixed;left:0;right:0;top:env(safe-area-inset-top);width:100%;height:calc(100% - env(safe-area-inset-top));border:0}
+  /* behind the clock and battery: always light, so they're readable whatever the app shows (0 tall where there's no such strip) */
+  body::before{content:"";position:fixed;top:0;left:0;right:0;height:env(safe-area-inset-top);background:#f4f2fa;z-index:2}
+  /* iPhone: the app keeps a 34 px light band at its top, which it needs in Google's frame but not here. Slid up, it sits under the clock.
+     If the app's title ever looks smudged at the top, delete this line. */
+  @supports (-webkit-touch-callout:none){iframe{top:calc(env(safe-area-inset-top) - 34px);height:calc(100% - env(safe-area-inset-top) + 34px)}}
   [hidden]{display:none!important}
 </style>
 </head>
@@ -70,17 +75,17 @@
     var m = s.match(SHORT);
     if (!m || s === shown) return;
     shown = s;
-    remember(s);
     if (frame) frame.remove();
     ask.hidden = true; wait.hidden = false;
     frame = document.createElement('iframe');
     frame.title = 'RC Quest';
     frame.setAttribute('allow', 'clipboard-write');   // so Copy link works
-    frame.src = 'https://script.google.com/macros/s/' + m[1] + '/exec?' + m[2] + '=' + encodeURIComponent(m[3]) + (m[4] ? '&view=guest' : '');
+    frame.src = 'https://script.google.com/macros/s/' + m[1] + '/exec?' + m[2] + '=' + encodeURIComponent(m[3]) + (m[4] ? '&view=guest' : '') + '&page=1';
     document.body.appendChild(frame);
   }
-  function start() {
+  function start(e) {
     var s = location.hash.slice(1);
+    if (!e && SHORT.test(s)) remember(s);   // the link this page was opened with, not one the app switched to (like Guest view)
     if (!SHORT.test(s)) {
       s = remembered();   // opened without a link: use the last one this phone opened
       if (!SHORT.test(s)) { ask.hidden = false; return; }
@@ -92,7 +97,7 @@
     e.preventDefault();
     var s = toShort(document.getElementById('link').value);
     document.getElementById('err').textContent = s ? '' : 'That doesn’t look like an RC Quest link. Copy the whole link and try again.';
-    if (s) { history.replaceState(null, '', '#' + s); open(s); }
+    if (s) { remember(s); history.replaceState(null, '', '#' + s); open(s); }
   });
   window.addEventListener('hashchange', start);
   start();
