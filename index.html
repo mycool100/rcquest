@@ -34,9 +34,8 @@
   iframe{position:fixed;left:0;right:0;top:env(safe-area-inset-top);width:100%;height:calc(100% - env(safe-area-inset-top));border:0}
   /* behind the clock and battery: always light, so they're readable whatever the app shows (0 tall where there's no such strip) */
   body::before{content:"";position:fixed;top:0;left:0;right:0;height:env(safe-area-inset-top);background:#f4f2fa;z-index:2}
-  /* iPhone: the app keeps a 34 px light band at its top, which it needs in Google's frame but not here. Slid up, it sits under the clock.
-     If the app's title ever looks smudged at the top, delete this line. */
-  @supports (-webkit-touch-callout:none){iframe{top:calc(env(safe-area-inset-top) - 34px);height:calc(100% - env(safe-area-inset-top) + 34px)}}
+  /* iPhone: leave the app's own light band under the clock (34 px, #sbar in the app) in view. iOS lays a fade over the top of the screen,
+     about that far down, and without the band it smudges the title. Tried on Dec 26, 2026. */
   [hidden]{display:none!important}
 </style>
 </head>
